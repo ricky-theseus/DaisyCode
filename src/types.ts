@@ -1,115 +1,63 @@
-export type PermissionLevel = 'allow' | 'deny' | 'ask' | 'restricted';
+export {
+  PermissionLevel,
+  AgentPermissions,
+  Message,
+  Role,
+  ToolDef,
+  ToolCall,
+  ToolResult,
+  ChatRequest,
+  ChatResponse,
+  ChatChunk,
+  ToolContext,
+  AgentEvent,
+  MCPProcessState,
+  MCPProcessConfig,
+  Skill,
+  SessionConfig,
+  AgentConfig,
+  DaisyConfig,
+} from './engine/types.js'
 
-export type AgentPermissions = Record<string, PermissionLevel>;
-
-export interface Message {
-  role: Role;
-  content: string;
-  tool_calls?: ToolCall[];
-  tool_call_id?: string;
-}
-
-export type Role = 'system' | 'user' | 'assistant' | 'tool';
-
-export interface ToolDef {
-  name: string;
-  description: string;
-  inputSchema: Record<string, unknown>;
-}
-
-export interface ToolCall {
-  id: string;
-  type: 'function';
-  function: {
-    name: string;
-    arguments: string;
-  };
-}
-
-export interface ToolResult {
-  tool_call_id: string;
-  content: string;
-  isError?: boolean;
-}
-
-export interface ChatRequest {
-  messages: Message[];
-  tools: ToolDef[];
-  signal?: AbortSignal;
-}
-
-export interface ChatResponse {
-  message: Message;
-  usage?: {
-    promptTokens: number;
-    completionTokens: number;
-    totalTokens: number;
-  };
-}
-
-export interface ChatChunk {
-  type: 'text' | 'tool_call';
-  content: string;
-  index: number;
-}
-
-export interface ToolContext {
-  agent: string;
-  permissions: AgentPermissions;
-  signal?: AbortSignal;
-  sessionId: string;
-  workspaceRoot?: string;
-}
-
-export type AgentEvent =
-  | { type: 'text_delta'; content: string }
-  | { type: 'tool_call'; tool: string; args: unknown }
-  | { type: 'tool_result'; tool: string; result: unknown }
-  | { type: 'error'; error: Error }
-  | { type: 'done' };
-
-export type MCPProcessState = 'created' | 'starting' | 'ready' | 'healthy' | 'error' | 'fatal';
-
-export interface MCPProcessConfig {
-  command: string;
-  args: string[];
-  env?: Record<string, string>;
-  startupTimeout?: number;
-  healthInterval?: number;
-  maxRestarts?: number;
-  requestTimeout?: number;
-}
-
-export interface Skill {
-  name: string;
-  trigger: string[];
-  description?: string;
-  path?: string;
-  /** Populated after loading: the SKILL.md body (prompt to inject) */
-  prompt?: string;
-}
-
-export interface SessionConfig {
-  id: string;
-  agent: string;
-  messages: Message[];
-  createdAt: string;
-  updatedAt: string;
-}
-
-export interface AgentConfig {
-  description?: string;
-  model?: string;
-  temperature?: number;
-  permission?: AgentPermissions;
-  color?: string;
-  systemPrompt?: string;
-}
-
-export interface DaisyConfig {
-  default_agent?: string;
-  model?: string;
-  agent?: Record<string, AgentConfig>;
-  skill?: Record<string, Skill>;
-  mcp?: Record<string, MCPProcessConfig>;
-}
+export { Tool, ToolRegistry } from './engine/tool.js'
+export {
+  PermissionRule,
+  PermissionRuleset,
+  mergeRulesets,
+  mergePermissions,
+  PermissionCheck,
+  PermissionSystem,
+} from './engine/permission.js'
+export {
+  ModelAdapter,
+  ProviderFactory,
+  ProviderInfo,
+  ModelInfo,
+  ModelRef,
+  TokenUsage,
+  ProviderRegistry,
+} from './engine/provider.js'
+export {
+  AgentInfo,
+  agentInfoFromConfig,
+  BUILTIN_AGENTS,
+  AgentService,
+} from './engine/agent.js'
+export {
+  Session,
+  TokenCount,
+  SessionTime,
+  createSession,
+  addMessage as sessionAddMessage,
+  updateMessage as sessionUpdateMessage,
+  updateTokens,
+  SessionManager,
+} from './engine/session.js'
+export { PluginAPI, Plugin, HookHandler, PluginEngine } from './engine/plugin.js'
+export {
+  SkillSource,
+  SkillInfo,
+  resolveSkillPrompt,
+  buildSkillContent,
+  SkillService,
+} from './engine/skill.js'
