@@ -34,11 +34,19 @@ export class ToolRegistry {
     this.tools.delete(name)
   }
 
+  unregister(name: string): void {
+    this.remove(name)
+  }
+
   removeByPrefix(prefix: string): void {
     for (const [name] of this.tools) {
       if (name.startsWith(prefix)) {
         this.tools.delete(name)
       }
     }
+  }
+
+  unregisterByPrefix(prefix: string): void {
+    this.removeByPrefix(prefix)
   }
 }

@@ -7,6 +7,7 @@ export interface PluginAPI {
   unregisterTool(name: string): void
   registerProvider(id: string, factory: ProviderFactory): void
   registerAgent(agent: AgentInfo): void
+  registerService<T>(name: string, service: T): void
   on(event: string, handler: HookHandler): void
   trigger(event: string, data: Record<string, unknown>): Promise<Record<string, unknown>>
   getService<T>(name: string): T | undefined
@@ -73,6 +74,9 @@ export class PluginEngine {
       },
       getService: <T>(name: string): T | undefined => {
         return this.services.get(name) as T | undefined
+      },
+      registerService: (name, service) => {
+        this.services.set(name, service)
       },
     }
 
